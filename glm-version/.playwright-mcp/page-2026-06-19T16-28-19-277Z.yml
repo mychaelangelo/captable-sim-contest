@@ -1,0 +1,73 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - heading "Cap Table Simulator" [level=1] [ref=e4]
+    - paragraph [ref=e5]: Model a founder-owned startup's first priced round — add a new investor and an option pool in one step.
+  - generic [ref=e6]:
+    - generic [ref=e7]:
+      - generic [ref=e8]: Ownership
+      - table [ref=e9]:
+        - rowgroup [ref=e10]:
+          - row "Holder Shares Ownership % Post-round %" [ref=e11]:
+            - columnheader "Holder" [ref=e12]
+            - columnheader "Shares" [ref=e13]
+            - columnheader "Ownership %" [ref=e14]
+            - columnheader "Post-round %" [ref=e15]
+        - rowgroup [ref=e16]:
+          - row "Total 1,000,000 100%" [ref=e17]:
+            - cell "Total" [ref=e18]
+            - cell "1,000,000" [ref=e19]
+            - cell "100%" [ref=e20]
+            - cell [ref=e21]
+    - generic [ref=e22]:
+      - generic [ref=e23]:
+        - img [ref=e24]
+        - generic:
+          - generic: Founders
+          - generic: 100%
+      - generic [ref=e29]:
+        - generic [ref=e30]:
+          - generic [ref=e31]: Founder A
+          - generic [ref=e33]: 50%
+        - generic [ref=e34]:
+          - generic [ref=e35]: Founder B
+          - generic [ref=e37]: 50%
+        - generic [ref=e38]:
+          - generic [ref=e39]: Investor
+          - generic [ref=e41]: —
+        - generic [ref=e42]:
+          - generic [ref=e43]: Option Pool
+          - generic [ref=e45]: —
+  - generic [ref=e46]:
+    - generic [ref=e47]: Round terms
+    - generic [ref=e48]:
+      - generic [ref=e49]:
+        - generic [ref=e50]: Pre-money valuation
+        - generic [ref=e51]:
+          - slider [ref=e52]: "22000000"
+          - spinbutton [ref=e53]: "22000000"
+      - generic [ref=e54]:
+        - generic [ref=e55]: Investment amount
+        - generic [ref=e56]:
+          - slider [ref=e57]: "3000000"
+          - spinbutton [ref=e58]: "3000000"
+      - generic [ref=e59]:
+        - generic [ref=e60]: Option pool (% post-money)
+        - generic [ref=e61]:
+          - slider [ref=e62]: "8"
+          - spinbutton [ref=e63]: "8"
+    - generic [ref=e64]:
+      - button "Reset" [ref=e65] [cursor=pointer]
+      - button "Apply round" [ref=e66] [cursor=pointer]
+  - generic [ref=e67]:
+    - generic [ref=e68]:
+      - generic [ref=e69]: Post-money valuation
+      - generic [ref=e70]: $—
+    - generic [ref=e71]:
+      - generic [ref=e72]: Price per share
+      - generic [ref=e73]: $—
+    - generic [ref=e74]:
+      - generic [ref=e75]: Investor ownership
+      - generic [ref=e76]: —
+    - generic [ref=e77]:
+      - generic [ref=e78]: Founders' combined
+      - generic [ref=e79]: —

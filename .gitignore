@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# Finder metadata
+.AppleDouble
+.LSOverride
+
+# Thumbnails
+._*

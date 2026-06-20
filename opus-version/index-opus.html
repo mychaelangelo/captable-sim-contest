@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cap Table Simulator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232563eb'/%3E%3C/svg%3E">
+
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --ink: #111827;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --founderA: #2563eb;
+    --founderB: #60a5fa;
+    --investor: #f59e0b;
+    --pool: #10b981;
+    --radius: 14px;
+    --shadow: 0 1px 3px rgba(16,24,40,.06), 0 8px 24px rgba(16,24,40,.05);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+  header.page { margin-bottom: 24px; }
+  header.page h1 {
+    font-size: 26px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    letter-spacing: -0.02em;
+  }
+  header.page p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px;
+    margin-bottom: 22px;
+  }
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 0 0 16px;
+  }
+  .ownership-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.9fr;
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .ownership-grid { grid-template-columns: 1fr; }
+  }
+
+  table.holders {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  table.holders th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    padding: 0 8px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  table.holders th.num, table.holders td.num { text-align: right; }
+  table.holders td {
+    padding: 11px 8px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+  table.holders tr:last-child td { border-bottom: none; }
+  .holder-name { display: flex; align-items: center; gap: 9px; font-weight: 500; }
+  .swatch {
+    width: 11px; height: 11px; border-radius: 3px; flex: none;
+  }
+  .sw-a { background: var(--founderA); }
+  .sw-b { background: var(--founderB); }
+  .sw-inv { background: var(--investor); }
+  .sw-pool { background: var(--pool); }
+
+  input.shares {
+    width: 110px;
+    font: inherit;
+    font-size: 14px;
+    text-align: right;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+  }
+  input.shares:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  td.pct-after { font-variant-numeric: tabular-nums; color: var(--muted); }
+  td.pct-now { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .total-row td {
+    border-top: 2px solid var(--line);
+    font-weight: 700;
+    padding-top: 13px;
+  }
+  .row-investor, .row-pool {
+    transition: opacity .45s ease, transform .45s ease;
+  }
+  .delta {
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 6px;
+    padding: 1px 5px;
+    border-radius: 5px;
+  }
+  .delta.down { color: #b91c1c; background: #fef2f2; }
+  .delta.up { color: #047857; background: #ecfdf5; }
+
+  /* Chart */
+  .chart-box { display: flex; flex-direction: column; align-items: center; }
+  svg.donut { width: 100%; max-width: 260px; height: auto; }
+  .donut-center-label {
+    font-size: 13px; fill: var(--muted); font-weight: 600;
+  }
+  .donut-center-value {
+    font-size: 26px; fill: var(--ink); font-weight: 700;
+  }
+  .legend {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px;
+    margin-top: 18px; width: 100%; font-size: 13px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; }
+  .legend-item .lab { color: var(--muted); flex: 1; }
+  .legend-item .val { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* Round inputs */
+  .round-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+  @media (max-width: 760px) { .round-grid { grid-template-columns: 1fr; } }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .field .numwrap {
+    display: flex; align-items: center; gap: 6px; margin-bottom: 10px;
+  }
+  .field .prefix, .field .suffix { color: var(--muted); font-size: 14px; }
+  .field input.num {
+    flex: 1;
+    font: inherit;
+    font-size: 15px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    min-width: 0;
+  }
+  .field input.num:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  input[type=range] {
+    width: 100%;
+    -webkit-appearance: none; appearance: none;
+    height: 5px; border-radius: 5px; background: var(--line);
+    outline: none; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent); border: 2px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent); border: 2px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  }
+  .actions { display: flex; gap: 12px; margin-top: 22px; }
+  button {
+    font: inherit; font-weight: 600; font-size: 14px;
+    padding: 10px 20px; border-radius: 9px; cursor: pointer;
+    border: 1px solid transparent; transition: background .15s, box-shadow .15s;
+  }
+  button.primary { background: var(--accent); color: #fff; }
+  button.primary:hover { background: #1d4ed8; }
+  button.primary:disabled { background: #93b4f3; cursor: default; }
+  button.ghost { background: #fff; color: var(--ink); border-color: var(--line); }
+  button.ghost:hover { background: #f9fafb; }
+  .round-state {
+    font-size: 12px; font-weight: 600; margin-left: auto; align-self: center;
+    padding: 4px 10px; border-radius: 20px;
+  }
+  .state-before { background: #f3f4f6; color: var(--muted); }
+  .state-after { background: #ecfdf5; color: #047857; }
+
+  /* KPIs */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  }
+  @media (max-width: 760px) { .kpi-grid { grid-template-columns: 1fr 1fr; } }
+  .kpi {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow);
+  }
+  .kpi .k-label {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--muted); margin-bottom: 8px;
+  }
+  .kpi .k-value {
+    font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .kpi .k-sub { font-size: 12px; color: var(--muted); margin-top: 3px; min-height: 16px; }
+  .kpi .k-value.empty, .kpi .k-sub.empty { color: #cbd5e1; }
+  .arrow { color: var(--muted); margin: 0 5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page">
+    <h1>Cap Table Simulator</h1>
+    <p>Model a founder-owned startup's first priced round — investor stake plus a new option pool, with the pool shuffled in pre-money.</p>
+  </header>
+
+  <!-- OWNERSHIP -->
+  <section class="card">
+    <h2 class="section-title">Ownership</h2>
+    <div class="ownership-grid">
+      <div>
+        <table class="holders">
+          <thead>
+            <tr>
+              <th>Holder</th>
+              <th class="num">Shares</th>
+              <th class="num">Now</th>
+              <th class="num">Post-round</th>
+            </tr>
+          </thead>
+          <tbody id="holderBody"><!-- rows injected --></tbody>
+        </table>
+      </div>
+      <div class="chart-box">
+        <svg class="donut" viewBox="0 0 200 200" id="donut" aria-label="Ownership chart">
+          <g id="donutSlices"></g>
+          <text class="donut-center-label" id="centerLabel" x="100" y="92" text-anchor="middle">Founders</text>
+          <text class="donut-center-value" id="centerValue" x="100" y="118" text-anchor="middle">100%</text>
+        </svg>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROUND INPUTS -->
+  <section class="card">
+    <h2 class="section-title" style="display:flex;align-items:center;">The Round
+      <span class="round-state state-before" id="stateBadge">Before round</span>
+    </h2>
+    <div class="round-grid">
+      <div class="field">
+        <label for="preNum">Pre-money valuation</label>
+        <div class="numwrap">
+          <span class="prefix">$</span>
+          <input class="num" id="preNum" type="text" inputmode="numeric">
+        </div>
+        <input type="range" id="preRange" min="1000000" max="100000000" step="500000">
+      </div>
+      <div class="field">
+        <label for="invNum">Investment amount</label>
+        <div class="numwrap">
+          <span class="prefix">$</span>
+          <input class="num" id="invNum" type="text" inputmode="numeric">
+        </div>
+        <input type="range" id="invRange" min="100000" max="50000000" step="100000">
+      </div>
+      <div class="field">
+        <label for="poolNum">Option pool (% of post-money)</label>
+        <div class="numwrap">
+          <input class="num" id="poolNum" type="text" inputmode="decimal">
+          <span class="suffix">%</span>
+        </div>
+        <input type="range" id="poolRange" min="0" max="30" step="0.5">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="applyBtn">Apply round</button>
+      <button class="ghost" id="resetBtn">Reset</button>
+    </div>
+  </section>
+
+  <!-- KPIs -->
+  <section>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="k-label">Post-money</div>
+        <div class="k-value empty" id="kpiPost">—</div>
+        <div class="k-sub empty" id="kpiPostSub"></div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Price per share</div>
+        <div class="k-value empty" id="kpiPrice">—</div>
+        <div class="k-sub empty" id="kpiPriceSub"></div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Investor %</div>
+        <div class="k-value empty" id="kpiInv">—</div>
+        <div class="k-sub empty" id="kpiInvSub"></div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Founders' combined %</div>
+        <div class="k-value empty" id="kpiFounders">—</div>
+        <div class="k-sub empty" id="kpiFoundersSub"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+(function () {
+  // ---------- Defaults ----------
+  const DEFAULTS = {
+    founderA: 500000,
+    founderB: 500000,
+    pre: 22000000,
+    inv: 3000000,
+    poolPct: 8
+  };
+
+  const state = {
+    founderA: DEFAULTS.founderA,
+    founderB: DEFAULTS.founderB,
+    pre: DEFAULTS.pre,
+    inv: DEFAULTS.inv,
+    poolPct: DEFAULTS.poolPct,
+    applied: false
+  };
+
+  // ---------- Element refs ----------
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    holderBody: $("holderBody"),
+    donutSlices: $("donutSlices"),
+    centerLabel: $("centerLabel"),
+    centerValue: $("centerValue"),
+    legend: $("legend"),
+    preNum: $("preNum"), preRange: $("preRange"),
+    invNum: $("invNum"), invRange: $("invRange"),
+    poolNum: $("poolNum"), poolRange: $("poolRange"),
+    applyBtn: $("applyBtn"), resetBtn: $("resetBtn"),
+    stateBadge: $("stateBadge"),
+    kpiPost: $("kpiPost"), kpiPostSub: $("kpiPostSub"),
+    kpiPrice: $("kpiPrice"), kpiPriceSub: $("kpiPriceSub"),
+    kpiInv: $("kpiInv"), kpiInvSub: $("kpiInvSub"),
+    kpiFounders: $("kpiFounders"), kpiFoundersSub: $("kpiFoundersSub")
+  };
+
+  // ---------- Formatting ----------
+  const fmtInt = (n) => Math.round(n).toLocaleString("en-US");
+  const fmtMoney = (n) =>
+    "$" + Math.round(n).toLocaleString("en-US");
+  const fmtMoney2 = (n) =>
+    "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtPct = (frac) => (frac * 100).toFixed(1) + "%";
+
+  // ---------- Core math ----------
+  // Returns the model given current state. If applied, includes investor + pool.
+  function compute() {
+    const fA = state.founderA;
+    const fB = state.founderB;
+    const founderShares = fA + fB;
+
+    const base = {
+      founderShares,
+      rows: [
+        { key: "a", name: "Founder A", cls: "sw-a", shares: fA, editable: true },
+        { key: "b", name: "Founder B", cls: "sw-b", shares: fB, editable: true }
+      ]
+    };
+
+    if (!state.applied) {
+      const total = founderShares;
+      base.total = total;
+      base.rows.forEach(r => r.pctNow = total > 0 ? r.shares / total : 0);
+      base.afterAvailable = false;
+      return base;
+    }
+
+    // Applied: option pool shuffle math.
+    const pre = state.pre;
+    const inv = state.inv;
+    const post = pre + inv;
+    const investorFrac = post > 0 ? inv / post : 0;     // i
+    const poolFrac = state.poolPct / 100;               // p
+    const foundersFrac = 1 - investorFrac - poolFrac;   // 1 - i - p
+
+    // Total post-money fully-diluted shares so founders hold foundersFrac.
+    const totalPost = foundersFrac > 0 ? founderShares / foundersFrac : 0;
+    const poolShares = poolFrac * totalPost;
+    const investorShares = investorFrac * totalPost;
+    // Price: pre-money buys founder + new pool shares (pool issued pre-money).
+    const pricePerShare = (founderShares + poolShares) > 0
+      ? pre / (founderShares + poolShares) : 0;
+
+    const rows = [
+      { key: "a", name: "Founder A", cls: "sw-a", shares: fA, editable: true },
+      { key: "b", name: "Founder B", cls: "sw-b", shares: fB, editable: true },
+      { key: "inv", name: "Investor", cls: "sw-inv", shares: investorShares, editable: false },
+      { key: "pool", name: "Option pool", cls: "sw-pool", shares: poolShares, editable: false }
+    ];
+
+    // "Now" = pre-round ownership among founders only.
+    rows.forEach(r => {
+      r.pctNow = (r.key === "a" || r.key === "b") && founderShares > 0
+        ? r.shares / founderShares : null;
+      r.pctAfter = totalPost > 0 ? r.shares / totalPost : 0;
+    });
+
+    return {
+      founderShares,
+      rows,
+      total: totalPost,
+      afterAvailable: true,
+      post, investorFrac, poolFrac, foundersFrac,
+      poolShares, investorShares, pricePerShare,
+      pre, inv
+    };
+  }
+
+  // ---------- Donut chart ----------
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const R = 70, CX = 100, CY = 100, STROKE = 26;
+  const CIRC = 2 * Math.PI * R;
+  let sliceEls = {}; // key -> path element (for smooth transitions)
+
+  const SLICE_COLORS = {
+    a: getCSS("--founderA"),
+    b: getCSS("--founderB"),
+    inv: getCSS("--investor"),
+    pool: getCSS("--pool")
+  };
+  function getCSS(v) {
+    return getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  }
+
+  function ensureSlice(key) {
+    if (sliceEls[key]) return sliceEls[key];
+    const c = document.createElementNS(SVG_NS, "circle");
+    c.setAttribute("cx", CX);
+    c.setAttribute("cy", CY);
+    c.setAttribute("r", R);
+    c.setAttribute("fill", "none");
+    c.setAttribute("stroke", SLICE_COLORS[key]);
+    c.setAttribute("stroke-width", STROKE);
+    c.setAttribute("transform", `rotate(-90 ${CX} ${CY})`);
+    c.style.transition = "stroke-dasharray .6s cubic-bezier(.4,0,.2,1), stroke-dashoffset .6s cubic-bezier(.4,0,.2,1)";
+    c.setAttribute("stroke-dasharray", `0 ${CIRC}`);
+    els.donutSlices.appendChild(c);
+    sliceEls[key] = c;
+    return c;
+  }
+
+  function renderChart(model) {
+    // Determine slice order & values
+    const order = model.afterAvailable
+      ? ["a", "b", "inv", "pool"]
+      : ["a", "b"];
+
+    let offset = 0;
+    order.forEach(key => {
+      const row = model.rows.find(r => r.key === key);
+      const frac = model.afterAvailable ? row.pctAfter : row.pctNow;
+      const c = ensureSlice(key);
+      const len = frac * CIRC;
+      // Use requestAnimationFrame so newly-created slices animate from 0.
+      const o = offset;
+      requestAnimationFrame(() => {
+        c.setAttribute("stroke-dasharray", `${len} ${CIRC - len}`);
+        c.setAttribute("stroke-dashoffset", `${-o}`);
+      });
+      offset += len;
+    });
+
+    // Remove slices not in current order (e.g. after reset)
+    Object.keys(sliceEls).forEach(key => {
+      if (!order.includes(key)) {
+        const c = sliceEls[key];
+        requestAnimationFrame(() => {
+          c.setAttribute("stroke-dasharray", `0 ${CIRC}`);
+        });
+      }
+    });
+
+    // Center text: founders' combined %
+    const fA = model.rows.find(r => r.key === "a");
+    const fB = model.rows.find(r => r.key === "b");
+    const foundersFrac = model.afterAvailable
+      ? (fA.pctAfter + fB.pctAfter)
+      : (fA.pctNow + fB.pctNow);
+    els.centerValue.textContent = (foundersFrac * 100).toFixed(0) + "%";
+
+    renderLegend(model, order);
+  }
+
+  function renderLegend(model, order) {
+    els.legend.innerHTML = "";
+    order.forEach(key => {
+      const row = model.rows.find(r => r.key === key);
+      const frac = model.afterAvailable ? row.pctAfter : row.pctNow;
+      const item = document.createElement("div");
+      item.className = "legend-item";
+      const sw = document.createElement("span");
+      sw.className = "swatch";
+      sw.style.background = SLICE_COLORS[key];
+      const lab = document.createElement("span");
+      lab.className = "lab";
+      lab.textContent = row.name;
+      const val = document.createElement("span");
+      val.className = "val";
+      val.textContent = fmtPct(frac);
+      item.appendChild(sw); item.appendChild(lab); item.appendChild(val);
+      els.legend.appendChild(item);
+    });
+  }
+
+  // ---------- Table ----------
+  function renderTable(model) {
+    els.holderBody.innerHTML = "";
+
+    model.rows.forEach(row => {
+      const tr = document.createElement("tr");
+      if (row.key === "inv") tr.className = "row-investor";
+      if (row.key === "pool") tr.className = "row-pool";
+
+      // Holder name + swatch
+      const tdName = document.createElement("td");
+      tdName.innerHTML = `<span class="holder-name"><span class="swatch ${row.cls}"></span>${row.name}</span>`;
+      tr.appendChild(tdName);
+
+      // Shares (editable for founders)
+      const tdShares = document.createElement("td");
+      tdShares.className = "num";
+      if (row.editable) {
+        const inp = document.createElement("input");
+        inp.className = "shares";
+        inp.id = "shares-" + row.key;
+        inp.type = "text";
+        inp.inputMode = "numeric";
+        inp.value = fmtInt(row.shares);
+        inp.setAttribute("aria-label", row.name + " shares");
+        inp.addEventListener("input", () => onFounderEdit(row.key, inp.value));
+        inp.addEventListener("blur", () => { inp.value = fmtInt(state["founder" + row.key.toUpperCase()]); });
+        tdShares.appendChild(inp);
+      } else {
+        tdShares.textContent = fmtInt(row.shares);
+      }
+      tr.appendChild(tdShares);
+
+      // Now %
+      const tdNow = document.createElement("td");
+      tdNow.className = "num pct-now";
+      tdNow.textContent = (row.pctNow == null) ? "—" : fmtPct(row.pctNow);
+      tr.appendChild(tdNow);
+
+      // Post-round %
+      const tdAfter = document.createElement("td");
+      tdAfter.className = "num pct-after";
+      if (model.afterAvailable) {
+        tdAfter.textContent = fmtPct(row.pctAfter);
+        if (row.pctNow != null) {
+          const d = row.pctAfter - row.pctNow;
+          if (Math.abs(d) >= 0.0005) {
+            const span = document.createElement("span");
+            span.className = "delta " + (d < 0 ? "down" : "up");
+            span.textContent = (d < 0 ? "−" : "+") + Math.abs(d * 100).toFixed(1);
+            tdAfter.appendChild(span);
+          }
+        }
+      } else {
+        tdAfter.textContent = "—";
+      }
+      tr.appendChild(tdAfter);
+
+      els.holderBody.appendChild(tr);
+    });
+
+    // Total row
+    const tr = document.createElement("tr");
+    tr.className = "total-row";
+    const tdN = document.createElement("td"); tdN.textContent = "Total";
+    const tdS = document.createElement("td"); tdS.className = "num"; tdS.textContent = fmtInt(model.total);
+    const tdNow = document.createElement("td"); tdNow.className = "num";
+    tdNow.textContent = model.afterAvailable ? "—" : "100.0%";
+    const tdAf = document.createElement("td"); tdAf.className = "num";
+    tdAf.textContent = model.afterAvailable ? "100.0%" : "—";
+    tr.appendChild(tdN); tr.appendChild(tdS); tr.appendChild(tdNow); tr.appendChild(tdAf);
+    els.holderBody.appendChild(tr);
+  }
+
+  // ---------- KPIs ----------
+  function renderKPIs(model) {
+    if (!model.afterAvailable) {
+      setKPI(els.kpiPost, els.kpiPostSub, "—", "", true);
+      setKPI(els.kpiPrice, els.kpiPriceSub, "—", "", true);
+      setKPI(els.kpiInv, els.kpiInvSub, "—", "", true);
+      setKPI(els.kpiFounders, els.kpiFoundersSub, "—", "", true);
+      return;
+    }
+    const foundersNow = 1; // 100% before round
+    const foundersAfter = model.rows.find(r => r.key === "a").pctAfter
+      + model.rows.find(r => r.key === "b").pctAfter;
+
+    setKPI(els.kpiPost, els.kpiPostSub, fmtMoney(model.post),
+      "Pre " + fmtMoney(model.pre) + " + " + fmtMoney(model.inv), false);
+    setKPI(els.kpiPrice, els.kpiPriceSub, fmtMoney2(model.pricePerShare),
+      fmtInt(model.investorShares) + " investor shares", false);
+    setKPI(els.kpiInv, els.kpiInvSub, fmtPct(model.investorFrac),
+      fmtInt(model.investorShares) + " shares", false);
+    setKPI(els.kpiFounders, els.kpiFoundersSub, fmtPct(foundersAfter),
+      "", false);
+    // Founders before -> after sub
+    els.kpiFoundersSub.classList.remove("empty");
+    els.kpiFoundersSub.innerHTML = fmtPct(foundersNow) +
+      '<span class="arrow">&rarr;</span>' + fmtPct(foundersAfter);
+  }
+
+  function setKPI(valEl, subEl, val, sub, empty) {
+    valEl.textContent = val;
+    valEl.classList.toggle("empty", !!empty);
+    subEl.textContent = sub;
+    subEl.classList.toggle("empty", !!empty);
+  }
+
+  // ---------- Parsing helpers ----------
+  function parseNumLoose(str) {
+    const cleaned = String(str).replace(/[^0-9.]/g, "");
+    if (cleaned === "" || cleaned === ".") return NaN;
+    return parseFloat(cleaned);
+  }
+
+  // ---------- Event handlers ----------
+  function onFounderEdit(key, raw) {
+    const n = parseNumLoose(raw);
+    const val = isNaN(n) ? 0 : Math.max(0, Math.round(n));
+    if (key === "a") state.founderA = val;
+    if (key === "b") state.founderB = val;
+    // Founder edits are always live in both states.
+    // Capture caret so we can restore after the table rebuilds.
+    const inputId = "shares-" + key;
+    const active = document.getElementById(inputId);
+    const caret = active ? active.selectionStart : null;
+    const rawText = active ? active.value : null;
+    renderAll();
+    if (rawText != null) {
+      const restored = document.getElementById(inputId);
+      if (restored) {
+        restored.value = rawText;          // keep user's literal typed text
+        restored.focus();
+        try { restored.setSelectionRange(caret, caret); } catch (e) {}
+      }
+    }
+  }
+
+  function revertToBefore() {
+    if (state.applied) {
+      state.applied = false;
+    }
+  }
+
+  function syncRoundInputsFromState() {
+    els.preNum.value = fmtInt(state.pre);
+    els.preRange.value = clampRange(state.pre, els.preRange);
+    els.invNum.value = fmtInt(state.inv);
+    els.invRange.value = clampRange(state.inv, els.invRange);
+    els.poolNum.value = String(state.poolPct);
+    els.poolRange.value = clampRange(state.poolPct, els.poolRange);
+  }
+
+  function clampRange(v, rangeEl) {
+    const min = parseFloat(rangeEl.min), max = parseFloat(rangeEl.max);
+    return Math.min(max, Math.max(min, v));
+  }
+
+  // Round number inputs
+  function bindRoundField(numEl, rangeEl, key, isPct) {
+    // typing in number field
+    numEl.addEventListener("input", () => {
+      const n = parseNumLoose(numEl.value);
+      if (!isNaN(n)) {
+        state[key] = n;
+        rangeEl.value = clampRange(n, rangeEl);
+      }
+      revertToBefore();
+      renderAll({ skipSyncField: numEl });
+    });
+    numEl.addEventListener("blur", () => {
+      // normalize formatting on blur
+      if (isPct) {
+        numEl.value = String(state[key]);
+      } else {
+        numEl.value = fmtInt(state[key]);
+      }
+    });
+    // dragging slider
+    rangeEl.addEventListener("input", () => {
+      const n = parseFloat(rangeEl.value);
+      state[key] = n;
+      numEl.value = isPct ? String(n) : fmtInt(n);
+      revertToBefore();
+      renderAll({ skipSyncField: numEl, skipSyncRange: rangeEl });
+    });
+  }
+
+  // ---------- Master render ----------
+  function renderAll(opts) {
+    opts = opts || {};
+    const model = compute();
+    renderTable(model);
+    renderChart(model);
+    renderKPIs(model);
+
+    // State badge + center label
+    if (model.afterAvailable) {
+      els.stateBadge.textContent = "After round";
+      els.stateBadge.className = "round-state state-after";
+      els.applyBtn.disabled = true;
+      els.applyBtn.textContent = "Round applied";
+    } else {
+      els.stateBadge.textContent = "Before round";
+      els.stateBadge.className = "round-state state-before";
+      els.applyBtn.disabled = false;
+      els.applyBtn.textContent = "Apply round";
+    }
+
+    // Sync round number fields (skip the one the user is actively editing so we
+    // don't clobber their literal typed text / caret).
+    if (els.preNum !== opts.skipSyncField) els.preNum.value = fmtInt(state.pre);
+    if (els.invNum !== opts.skipSyncField) els.invNum.value = fmtInt(state.inv);
+    if (els.poolNum !== opts.skipSyncField) els.poolNum.value = String(state.poolPct);
+
+    // Sync sliders (skip the one being dragged).
+    if (els.preRange !== opts.skipSyncRange) els.preRange.value = clampRange(state.pre, els.preRange);
+    if (els.invRange !== opts.skipSyncRange) els.invRange.value = clampRange(state.inv, els.invRange);
+    if (els.poolRange !== opts.skipSyncRange) els.poolRange.value = clampRange(state.poolPct, els.poolRange);
+  }
+
+  // ---------- Buttons ----------
+  els.applyBtn.addEventListener("click", () => {
+    state.applied = true;
+    renderAll();
+  });
+
+  els.resetBtn.addEventListener("click", () => {
+    state.founderA = DEFAULTS.founderA;
+    state.founderB = DEFAULTS.founderB;
+    state.pre = DEFAULTS.pre;
+    state.inv = DEFAULTS.inv;
+    state.poolPct = DEFAULTS.poolPct;
+    state.applied = false;
+    syncRoundInputsFromState();
+    renderAll();
+  });
+
+  // ---------- Init ----------
+  bindRoundField(els.preNum, els.preRange, "pre", false);
+  bindRoundField(els.invNum, els.invRange, "inv", false);
+  bindRoundField(els.poolNum, els.poolRange, "poolPct", true);
+  syncRoundInputsFromState();
+  renderAll();
+})();
+</script>
+</body>
+</html>
