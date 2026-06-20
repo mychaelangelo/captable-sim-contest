@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cap Table Simulator — Model Contest</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --ink: #111827;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(16,24,40,.06), 0 8px 24px rgba(16,24,40,.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+  }
+  .wrap {
+    max-width: 640px;
+    width: 100%;
+  }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 32px;
+    max-width: 480px;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  @media (max-width: 480px) {
+    .cards { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    transition: box-shadow .15s, transform .15s;
+  }
+  .card:hover {
+    box-shadow: 0 4px 12px rgba(16,24,40,.10), 0 16px 40px rgba(16,24,40,.08);
+    transform: translateY(-2px);
+  }
+  .card-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .card-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+  .card-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .stats {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+  .stat-key { color: var(--muted); }
+  .stat-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 99px;
+    margin-bottom: 16px;
+  }
+  .badge-pass { background: #d1fae5; color: #065f46; }
+  .divider {
+    border: none;
+    border-top: 1px solid var(--line);
+    margin: 28px 0;
+  }
+  .prompt-link {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .prompt-link a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .prompt-link a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Opus 4.8 vs GLM 5.2 · June 2026</div>
+  <h1>Cap Table Simulator</h1>
+  <p class="subtitle">Same prompt. Same task. Two model+harness pairs. Which one builds a correct cap-table simulator faster and cheaper?</p>
+
+  <div class="cards">
+    <a class="card" href="opus-version/index-opus.html">
+      <div class="card-label">Entry A</div>
+      <div class="card-title">Claude Opus 4.8</div>
+      <div class="card-sub">via Claude Code + OpenRouter</div>
+      <span class="badge badge-pass">Pass</span>
+      <div class="stats">
+        <div class="stat"><span class="stat-key">Cost</span><span class="stat-val">$2.33</span></div>
+        <div class="stat"><span class="stat-key">Wall-clock</span><span class="stat-val">5:27</span></div>
+        <div class="stat"><span class="stat-key">Requests</span><span class="stat-val">31</span></div>
+        <div class="stat"><span class="stat-key">Input tokens</span><span class="stat-val">2,418,681</span></div>
+        <div class="stat"><span class="stat-key">— cached (~96%)</span><span class="stat-val">2,327,837</span></div>
+        <div class="stat"><span class="stat-key">Output tokens</span><span class="stat-val">24,080</span></div>
+        <div class="stat"><span class="stat-key">Reasoning tokens</span><span class="stat-val">1,493</span></div>
+      </div>
+    </a>
+
+    <a class="card" href="glm-version/index-glm.html">
+      <div class="card-label">Entry B</div>
+      <div class="card-title">GLM 5.2</div>
+      <div class="card-sub">via opencode + OpenRouter (Z.AI)</div>
+      <span class="badge badge-pass">Pass</span>
+      <div class="stats">
+        <div class="stat"><span class="stat-key">Cost</span><span class="stat-val">$0.31</span></div>
+        <div class="stat"><span class="stat-key">Wall-clock</span><span class="stat-val">5:38</span></div>
+        <div class="stat"><span class="stat-key">Requests</span><span class="stat-val">28</span></div>
+        <div class="stat"><span class="stat-key">Input tokens</span><span class="stat-val">622,326</span></div>
+        <div class="stat"><span class="stat-key">— cached (~87%)</span><span class="stat-val">543,232</span></div>
+        <div class="stat"><span class="stat-key">Output tokens</span><span class="stat-val">12,391</span></div>
+        <div class="stat"><span class="stat-key">Reasoning tokens</span><span class="stat-val">3,369</span></div>
+      </div>
+    </a>
+  </div>
+
+  <p style="font-size:13px;color:var(--muted);">
+    Both simulators passed the correctness oracle ($25M post-money · $20.00/share · 12% investor · 8% pool · 80% founders).
+    GLM built the same correct result for roughly 1/7th the cost in comparable wall-clock time.
+  </p>
+
+  <hr class="divider">
+
+  <p class="prompt-link">Full methodology and results → <a href="results.md">results.md</a></p>
+</div>
+</body>
+</html>
